@@ -1,0 +1,355 @@
+
+<style>
+:root{--green:#1D9E75;--green-dark:#0F6E56;--green-light:#E1F5EE;--green-xlight:#f0faf6;--bg:#F2F2F7;--card:#FFFFFF;--card2:#F8F8F8;--border:#E5E5EA;--text:#000000;--text2:#6C6C70;--text3:#AEAEB2;--pill:#E1F5EE;--pill-text:#0F6E56;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',system-ui,sans-serif;background:var(--color-background-secondary);display:flex;flex-direction:column;align-items:center;padding:2rem 1rem;gap:1.5rem;}
+.nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:0.5rem;}
+.nav-btn{padding:8px 16px;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-secondary);font-size:13px;cursor:pointer;transition:all 0.2s;}
+.nav-btn.active{background:var(--green);color:#fff;border-color:var(--green);}
+.phone{width:320px;min-height:640px;background:#F2F2F7;border-radius:44px;border:8px solid #D1D1D6;overflow:hidden;position:relative;box-shadow:0 0 0 1px #C7C7CC;}
+.screen{display:none;flex-direction:column;height:100%;min-height:624px;}
+.screen.active{display:flex;}
+.status-bar{display:flex;justify-content:space-between;align-items:center;padding:12px 20px 4px;background:#F2F2F7;}
+.status-time{font-size:13px;font-weight:500;color:#000;}
+.status-icons{display:flex;gap:6px;align-items:center;}
+.status-dot{width:6px;height:6px;border-radius:50%;background:#000;}
+.status-rect{width:18px;height:8px;border-radius:2px;border:1.5px solid #000;position:relative;}
+.status-rect::after{content:'';position:absolute;left:2px;top:1px;right:4px;bottom:1px;background:#000;border-radius:1px;}
+.notch{width:100px;height:28px;background:#D1D1D6;border-radius:0 0 16px 16px;margin:0 auto;margin-top:-4px;z-index:10;position:relative;border:1px solid #C7C7CC;border-top:none;}
+.content{flex:1;padding:0 20px 20px;overflow:hidden;display:flex;flex-direction:column;background:#F2F2F7;}
+.section-title{font-size:20px;font-weight:600;color:#000;margin-bottom:4px;}
+.section-sub{font-size:12px;color:#6C6C70;margin-bottom:16px;}
+.btn-primary{width:100%;padding:14px;background:var(--green);border-radius:14px;border:none;color:#fff;font-size:15px;font-weight:500;cursor:pointer;}
+.btn-secondary{width:100%;padding:12px;background:#FFFFFF;border-radius:14px;border:0.5px solid #E5E5EA;color:#6C6C70;font-size:13px;cursor:pointer;margin-top:8px;}
+.card{background:#FFFFFF;border-radius:16px;border:0.5px solid #E5E5EA;padding:14px;margin-bottom:10px;}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
+.stat-card{background:#FFFFFF;border-radius:12px;padding:12px;border:0.5px solid #E5E5EA;}
+.stat-val{font-size:20px;font-weight:600;color:#000;}
+.stat-label{font-size:10px;color:#6C6C70;margin-top:2px;}
+.tab-bar{display:flex;border-top:0.5px solid #E5E5EA;padding:8px 20px 12px;background:#FFFFFF;}
+.tab-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;}
+.tab-icon{font-size:18px;color:#AEAEB2;}
+.tab-icon.active{color:var(--green);}
+.tab-label{font-size:9px;color:#AEAEB2;}
+.tab-label.active{color:var(--green);}
+.profile-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px;}
+.profile-card{background:#FFFFFF;border-radius:16px;border:1.5px solid #E5E5EA;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;transition:all 0.2s;}
+.profile-card.selected{border-color:var(--green);background:var(--green-xlight);}
+.profile-icon{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;}
+.profile-label{font-size:11px;color:#6C6C70;text-align:center;line-height:1.3;}
+.profile-label strong{display:block;font-size:12px;color:#000;margin-bottom:2px;}
+.scan-viewfinder{width:100%;aspect-ratio:1;background:#E5E5EA;border-radius:20px;position:relative;overflow:hidden;margin-bottom:14px;display:flex;align-items:center;justify-content:center;}
+.scan-bg{width:100%;height:100%;background:repeating-linear-gradient(0deg,transparent,transparent 30px,#D1D1D6 30px,#D1D1D6 31px),repeating-linear-gradient(90deg,transparent,transparent 30px,#D1D1D6 30px,#D1D1D6 31px);}
+.scan-corner{position:absolute;width:28px;height:28px;border-color:var(--green);border-style:solid;}
+.scan-corner.tl{top:12px;left:12px;border-width:3px 0 0 3px;border-radius:4px 0 0 0;}
+.scan-corner.tr{top:12px;right:12px;border-width:3px 3px 0 0;border-radius:0 4px 0 0;}
+.scan-corner.bl{bottom:12px;left:12px;border-width:0 0 3px 3px;border-radius:0 0 0 4px;}
+.scan-corner.br{bottom:12px;right:12px;border-width:0 3px 3px 0;border-radius:0 0 4px 0;}
+.scan-line{position:absolute;width:80%;height:2px;background:var(--green);opacity:0.8;top:50%;left:10%;border-radius:1px;animation:scanline 2s ease-in-out infinite;}
+@keyframes scanline{0%,100%{top:20%}50%{top:80%}}
+.live-badge{position:absolute;top:10px;left:10px;background:rgba(255,255,255,0.9);border-radius:8px;padding:4px 8px;font-size:10px;color:var(--green);font-weight:600;}
+.alt-card{background:var(--green-xlight);border:1px solid var(--green);border-radius:14px;padding:14px;margin-bottom:12px;}
+.alt-made{font-size:9px;color:var(--green-dark);font-weight:600;letter-spacing:0.5px;margin-bottom:4px;}
+.alt-name{font-size:16px;font-weight:600;color:#000;margin-bottom:8px;}
+.alt-pills{display:flex;gap:8px;}
+.alt-pill{background:var(--green);border-radius:20px;padding:3px 10px;font-size:10px;color:#fff;}
+.conf-bar{height:2px;background:#C7E8DC;border-radius:1px;margin-top:10px;}
+.conf-fill{height:2px;background:var(--green);border-radius:1px;width:87%;}
+.producer-header{display:flex;align-items:center;gap:12px;margin-bottom:16px;padding-bottom:16px;border-bottom:0.5px solid #E5E5EA;}
+.producer-avatar{width:52px;height:52px;border-radius:16px;background:var(--green-light);border:1px solid var(--green);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.badge-verified{display:inline-flex;align-items:center;gap:4px;background:var(--green-light);border:0.5px solid var(--green);border-radius:6px;padding:2px 8px;font-size:10px;color:var(--green-dark);margin-top:4px;}
+.product-row{display:flex;align-items:center;gap:10px;background:#FFFFFF;border-radius:12px;padding:10px;border:0.5px solid #E5E5EA;margin-bottom:6px;}
+.product-icon{width:36px;height:36px;border-radius:10px;background:var(--green-light);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.product-info{flex:1;min-width:0;}
+.product-name{font-size:12px;font-weight:500;color:#000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.product-meta{font-size:10px;color:#6C6C70;margin-top:1px;}
+.product-price{font-size:12px;font-weight:600;color:var(--green);flex-shrink:0;}
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.bar-label{font-size:10px;color:#6C6C70;width:70px;flex-shrink:0;text-align:right;}
+.bar-track{flex:1;height:10px;background:#F2F2F7;border-radius:5px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:5px;background:var(--green);}
+.bar-val{font-size:10px;color:#6C6C70;width:28px;flex-shrink:0;}
+.insight-card{background:#FFFFFF;border-radius:12px;padding:12px;margin-bottom:8px;display:flex;align-items:center;gap:10px;border:0.5px solid #E5E5EA;}
+.insight-dot{width:8px;height:8px;border-radius:50%;background:var(--green);flex-shrink:0;}
+.insight-text{font-size:11px;color:#3C3C43;line-height:1.4;}
+.xp-bar-wrap{background:#FFFFFF;border-radius:12px;padding:12px;margin-bottom:14px;border:0.5px solid #E5E5EA;}
+.xp-label{display:flex;justify-content:space-between;font-size:10px;color:#6C6C70;margin-bottom:6px;}
+.xp-track{height:8px;background:#F2F2F7;border-radius:4px;overflow:hidden;}
+.xp-fill{height:100%;border-radius:4px;background:var(--green);width:62%;}
+.challenge-card{background:#FFFFFF;border:0.5px solid #E5E5EA;border-radius:14px;padding:14px;margin-bottom:10px;}
+.challenge-title{font-size:13px;font-weight:500;color:#000;}
+.challenge-brand{font-size:10px;color:var(--green);}
+.challenge-progress{height:4px;background:#F2F2F7;border-radius:2px;overflow:hidden;margin-bottom:6px;}
+.challenge-fill{height:100%;border-radius:2px;background:var(--green);}
+.challenge-meta{font-size:10px;color:#AEAEB2;}
+.gift-row{display:flex;gap:8px;margin-top:12px;}
+.gift-card{flex:1;background:var(--green-xlight);border:0.5px solid var(--green);border-radius:12px;padding:10px;text-align:center;}
+.gift-name{font-size:10px;color:var(--green-dark);font-weight:500;}
+.gift-brand{font-size:9px;color:#6C6C70;}
+.dioula-tag{font-size:10px;color:var(--green);font-style:italic;text-align:center;margin-bottom:16px;}
+.screen-label{font-size:11px;color:var(--color-text-secondary);text-align:center;}
+</style>
+
+<h2 class="sr-only">Maquettes interactives LOCALYAAR mode clair — 7 écrans iOS navigables</h2>
+
+<div class="nav">
+  <button class="nav-btn active" onclick="show('splash')">Accueil</button>
+  <button class="nav-btn" onclick="show('profil')">Profil</button>
+  <button class="nav-btn" onclick="show('scan')">Scan</button>
+  <button class="nav-btn" onclick="show('resultat')">Résultat</button>
+  <button class="nav-btn" onclick="show('producteur')">Producteur</button>
+  <button class="nav-btn" onclick="show('dashboard')">Enseigne</button>
+  <button class="nav-btn" onclick="show('gamif')">Défis</button>
+</div>
+
+<div class="phone">
+  <div class="notch"></div>
+
+  <div class="screen active" id="screen-splash">
+    <div class="status-bar"><span class="status-time">9:41</span><div class="status-icons"><div class="status-dot"></div><div class="status-dot"></div><div class="status-dot"></div><div class="status-rect"></div></div></div>
+    <div class="content" style="justify-content:center;align-items:center;text-align:center;">
+      <div style="width:72px;height:72px;background:var(--green-light);border-radius:22px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;border:1px solid var(--green);">
+        <i class="ti ti-scan" style="font-size:36px;color:var(--green);" aria-hidden="true"></i>
+      </div>
+      <div style="font-size:32px;font-weight:700;color:var(--green);letter-spacing:-1px;margin-bottom:6px;">LOCALYAAR</div>
+      <div style="font-size:12px;color:#6C6C70;margin-bottom:32px;">Scanner · Découvrir · Choisir local<br><span style="color:var(--green);font-style:italic;">Yaar faso doni — Connaître le local</span></div>
+      <button class="btn-primary" onclick="show('profil')">Commencer <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+      <button class="btn-secondary">Se connecter</button>
+    </div>
+    <div class="tab-bar">
+      <div class="tab-item"><i class="ti ti-home tab-icon active" aria-hidden="true"></i><span class="tab-label active">Accueil</span></div>
+      <div class="tab-item" onclick="show('scan')"><i class="ti ti-scan tab-icon" aria-hidden="true"></i><span class="tab-label">Scanner</span></div>
+      <div class="tab-item"><i class="ti ti-map tab-icon" aria-hidden="true"></i><span class="tab-label">Carte</span></div>
+      <div class="tab-item" onclick="show('gamif')"><i class="ti ti-trophy tab-icon" aria-hidden="true"></i><span class="tab-label">Défis</span></div>
+      <div class="tab-item" onclick="show('profil')"><i class="ti ti-user tab-icon" aria-hidden="true"></i><span class="tab-label">Profil</span></div>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-profil">
+    <div class="status-bar"><span class="status-time">9:41</span><div class="status-icons"><div class="status-dot"></div><div class="status-dot"></div><div class="status-rect"></div></div></div>
+    <div class="content" style="padding-top:16px;">
+      <div class="section-title">Qui êtes-vous ?</div>
+      <div class="dioula-tag">I ye jɔn ye? — Choisissez votre profil</div>
+      <div class="profile-grid">
+        <div class="profile-card selected" id="p-conso" onclick="selectProfile('conso')">
+          <div class="profile-icon" style="background:var(--green-light);"><i class="ti ti-user" style="font-size:22px;color:var(--green);" aria-hidden="true"></i></div>
+          <div class="profile-label"><strong>Consommateur</strong>Découvrir local</div>
+        </div>
+        <div class="profile-card" id="p-fourn" onclick="selectProfile('fourn')">
+          <div class="profile-icon" style="background:#FFF8EC;"><i class="ti ti-plant" style="font-size:22px;color:#B8860B;" aria-hidden="true"></i></div>
+          <div class="profile-label"><strong>Fournisseur</strong>Vendre mes produits</div>
+        </div>
+        <div class="profile-card" id="p-enseigne" onclick="selectProfile('enseigne')">
+          <div class="profile-icon" style="background:#EBF4FF;"><i class="ti ti-building-store" style="font-size:22px;color:#185FA5;" aria-hidden="true"></i></div>
+          <div class="profile-label"><strong>Enseigne</strong>Données & appro</div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-size:11px;color:#6C6C70;margin-bottom:8px;">Ville principale</div>
+        <div style="display:flex;gap:8px;">
+          <div style="flex:1;background:var(--green-xlight);border-radius:10px;padding:8px 12px;font-size:13px;color:var(--green-dark);border:1px solid var(--green);font-weight:500;">Bobo-Dioulasso</div>
+          <div style="flex:1;background:#F2F2F7;border-radius:10px;padding:8px 12px;font-size:13px;color:#AEAEB2;">Ouagadougou</div>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="show('scan')" style="margin-top:auto;">Continuer <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-scan">
+    <div class="status-bar"><span class="status-time">9:41</span><div class="status-icons"><div class="status-dot"></div><div class="status-dot"></div><div class="status-rect"></div></div></div>
+    <div class="content" style="padding-top:12px;">
+      <div class="section-title">Scanner</div>
+      <div class="section-sub">Pointez vers n'importe quel produit</div>
+      <div class="scan-viewfinder">
+        <div class="scan-bg"></div>
+        <div class="scan-corner tl"></div>
+        <div class="scan-corner tr"></div>
+        <div class="scan-corner bl"></div>
+        <div class="scan-corner br"></div>
+        <div class="scan-line"></div>
+        <div class="live-badge">⬤ LIVE IA</div>
+      </div>
+      <div style="font-size:11px;color:#AEAEB2;text-align:center;margin-bottom:14px;">YOLOv8 · Reconnaissance visuelle en temps réel</div>
+      <div style="width:64px;height:64px;border-radius:50%;background:var(--green);border:3px solid var(--green-dark);display:flex;align-items:center;justify-content:center;cursor:pointer;margin:0 auto;" onclick="show('resultat')">
+        <i class="ti ti-camera" style="font-size:28px;color:#fff;" aria-hidden="true"></i>
+      </div>
+      <div style="font-size:10px;color:#AEAEB2;text-align:center;margin-top:8px;">Appuyez pour scanner · <span style="color:var(--green);">I ka scan kɛ</span></div>
+    </div>
+    <div class="tab-bar">
+      <div class="tab-item" onclick="show('splash')"><i class="ti ti-home tab-icon" aria-hidden="true"></i><span class="tab-label">Accueil</span></div>
+      <div class="tab-item"><i class="ti ti-scan tab-icon active" aria-hidden="true"></i><span class="tab-label active">Scanner</span></div>
+      <div class="tab-item"><i class="ti ti-map tab-icon" aria-hidden="true"></i><span class="tab-label">Carte</span></div>
+      <div class="tab-item" onclick="show('gamif')"><i class="ti ti-trophy tab-icon" aria-hidden="true"></i><span class="tab-label">Défis</span></div>
+      <div class="tab-item" onclick="show('profil')"><i class="ti ti-user tab-icon" aria-hidden="true"></i><span class="tab-label">Profil</span></div>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-resultat">
+    <div class="status-bar"><span class="status-time">9:41</span><div class="status-icons"><div class="status-dot"></div><div class="status-dot"></div><div class="status-rect"></div></div></div>
+    <div class="content" style="padding-top:12px;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
+        <button onclick="show('scan')" style="background:none;border:none;cursor:pointer;"><i class="ti ti-arrow-left" style="font-size:20px;color:#6C6C70;" aria-hidden="true"></i></button>
+        <div class="section-title" style="margin:0;">Résultat du scan</div>
+      </div>
+      <div class="card">
+        <div style="font-size:11px;color:#6C6C70;margin-bottom:4px;">Produit scanné — 87% confiance</div>
+        <div style="font-size:16px;font-weight:600;color:#000;margin-bottom:8px;">Coca-Cola 33cl importé</div>
+        <div style="display:flex;gap:6px;">
+          <span style="background:#F2F2F7;border-radius:6px;padding:3px 8px;font-size:10px;color:#6C6C70;">Boisson sucrée</span>
+          <span style="background:#FFF0ED;border-radius:6px;padding:3px 8px;font-size:10px;color:#993C1D;">Importé</span>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+        <div style="flex:1;height:0.5px;background:#E5E5EA;"></div>
+        <div style="font-size:9px;color:#AEAEB2;white-space:nowrap;">ALTERNATIVE LOCALE</div>
+        <div style="flex:1;height:0.5px;background:#E5E5EA;"></div>
+      </div>
+      <div class="alt-card" style="cursor:pointer;" onclick="show('producteur')">
+        <div class="alt-made">MADE IN BURKINA · <span style="font-style:italic;">Faso dɔnni</span></div>
+        <div class="alt-name">Jus Bissap Faso Délices</div>
+        <div style="font-size:10px;color:var(--green-dark);margin-bottom:8px;">100% naturel · Sans conservateur</div>
+        <div class="alt-pills">
+          <span class="alt-pill">350 FCFA</span>
+          <span class="alt-pill">Ouaga & Bobo</span>
+          <span class="alt-pill">Livraison ✓</span>
+        </div>
+        <div class="conf-bar"><div class="conf-fill"></div></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:4px;">
+        <button style="flex:1;padding:11px;background:var(--green);border:none;border-radius:12px;color:#fff;font-size:13px;font-weight:500;cursor:pointer;">Commander</button>
+        <button style="flex:1;padding:11px;background:#FFFFFF;border:0.5px solid #E5E5EA;border-radius:12px;color:#6C6C70;font-size:13px;cursor:pointer;" onclick="show('producteur')">Voir profil</button>
+      </div>
+    </div>
+    <div class="tab-bar">
+      <div class="tab-item" onclick="show('splash')"><i class="ti ti-home tab-icon" aria-hidden="true"></i><span class="tab-label">Accueil</span></div>
+      <div class="tab-item" onclick="show('scan')"><i class="ti ti-scan tab-icon active" aria-hidden="true"></i><span class="tab-label active">Scanner</span></div>
+      <div class="tab-item"><i class="ti ti-map tab-icon" aria-hidden="true"></i><span class="tab-label">Carte</span></div>
+      <div class="tab-item" onclick="show('gamif')"><i class="ti ti-trophy tab-icon" aria-hidden="true"></i><span class="tab-label">Défis</span></div>
+      <div class="tab-item"><i class="ti ti-user tab-icon" aria-hidden="true"></i><span class="tab-label">Profil</span></div>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-producteur">
+    <div class="status-bar"><span class="status-time">9:41</span><div class="status-icons"><div class="status-dot"></div><div class="status-dot"></div><div class="status-rect"></div></div></div>
+    <div class="content" style="padding-top:12px;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
+        <button onclick="show('resultat')" style="background:none;border:none;cursor:pointer;"><i class="ti ti-arrow-left" style="font-size:20px;color:#6C6C70;" aria-hidden="true"></i></button>
+        <div class="section-title" style="margin:0;">Profil producteur</div>
+      </div>
+      <div class="producer-header">
+        <div class="producer-avatar"><i class="ti ti-plant" style="font-size:24px;color:var(--green);" aria-hidden="true"></i></div>
+        <div>
+          <div style="font-size:15px;font-weight:600;color:#000;">Faso Délices SARL</div>
+          <div style="font-size:11px;color:#6C6C70;margin-top:2px;">Bobo-Dioulasso · Agroalimentaire</div>
+          <div class="badge-verified"><i class="ti ti-check" style="font-size:10px;" aria-hidden="true"></i> Vérifié ABNORM</div>
+        </div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-val" style="color:var(--green);">4.8</div><div class="stat-label"><i class="ti ti-star" style="font-size:10px;color:#B8860B;" aria-hidden="true"></i> Note moyenne</div></div>
+        <div class="stat-card"><div class="stat-val">1 240</div><div class="stat-label">Scans ce mois</div></div>
+        <div class="stat-card"><div class="stat-val">12</div><div class="stat-label">Produits référencés</div></div>
+        <div class="stat-card"><div class="stat-val" style="color:var(--green);">J+2</div><div class="stat-label">Délai livraison</div></div>
+      </div>
+      <div style="font-size:11px;color:#6C6C70;margin-bottom:8px;">Produits disponibles</div>
+      <div class="product-row">
+        <div class="product-icon"><i class="ti ti-bottle" style="font-size:18px;color:var(--green);" aria-hidden="true"></i></div>
+        <div class="product-info"><div class="product-name">Jus Bissap 33cl</div><div class="product-meta">En stock · Bobo & Ouaga</div></div>
+        <div class="product-price">350 F</div>
+      </div>
+      <div class="product-row">
+        <div class="product-icon"><i class="ti ti-bottle" style="font-size:18px;color:var(--green);" aria-hidden="true"></i></div>
+        <div class="product-info"><div class="product-name">Jus Tamarin 50cl</div><div class="product-meta">En stock · Nationale</div></div>
+        <div class="product-price">500 F</div>
+      </div>
+      <div class="product-row">
+        <div class="product-icon"><i class="ti ti-package" style="font-size:18px;color:#AEAEB2;" aria-hidden="true"></i></div>
+        <div class="product-info"><div class="product-name">Pack découverte 6 jus</div><div class="product-meta">Stock limité</div></div>
+        <div class="product-price">1 800 F</div>
+      </div>
+      <button class="btn-primary" style="margin-top:12px;">Commander directement</button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-dashboard">
+    <div class="status-bar"><span class="status-time">9:41</span><div class="status-icons"><div class="status-dot"></div><div class="status-dot"></div><div class="status-rect"></div></div></div>
+    <div class="content" style="padding-top:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <div><div class="section-title" style="margin:0;">Dashboard Enseigne</div><div style="font-size:11px;color:#6C6C70;">Cap Faso · Juin 2026</div></div>
+        <div style="width:36px;height:36px;background:#FFFFFF;border-radius:10px;display:flex;align-items:center;justify-content:center;border:0.5px solid #E5E5EA;cursor:pointer;"><i class="ti ti-bell" style="font-size:16px;color:#6C6C70;" aria-hidden="true"></i></div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-val" style="color:var(--green);">3 847</div><div class="stat-label">Scans ce mois</div></div>
+        <div class="stat-card"><div class="stat-val">24</div><div class="stat-label">Gaps identifiés</div></div>
+      </div>
+      <div class="card">
+        <div style="font-size:11px;color:#6C6C70;margin-bottom:10px;">Produits importés les plus scannés</div>
+        <div class="bar-row"><span class="bar-label">Coca-Cola</span><div class="bar-track"><div class="bar-fill" style="width:88%;"></div></div><span class="bar-val">882</span></div>
+        <div class="bar-row"><span class="bar-label">Lay's chips</span><div class="bar-track"><div class="bar-fill" style="width:72%;"></div></div><span class="bar-val">718</span></div>
+        <div class="bar-row"><span class="bar-label">Nescafé</span><div class="bar-track"><div class="bar-fill" style="width:55%;"></div></div><span class="bar-val">547</span></div>
+        <div class="bar-row"><span class="bar-label">Oreo</span><div class="bar-track"><div class="bar-fill" style="width:41%;"></div></div><span class="bar-val">412</span></div>
+      </div>
+      <div style="font-size:11px;color:#6C6C70;margin-bottom:6px;">Insights stratégiques</div>
+      <div class="insight-card"><div class="insight-dot"></div><div class="insight-text">Forte demande en chips locales — aucun fournisseur référencé. Gap de marché prioritaire.</div></div>
+      <div class="insight-card"><div class="insight-dot" style="background:#B8860B;"></div><div class="insight-text">3 producteurs locaux de jus disponibles pour mise en rayon dans votre zone.</div></div>
+    </div>
+    <div class="tab-bar">
+      <div class="tab-item"><i class="ti ti-chart-bar tab-icon active" aria-hidden="true"></i><span class="tab-label active">Insights</span></div>
+      <div class="tab-item"><i class="ti ti-users tab-icon" aria-hidden="true"></i><span class="tab-label">Fournisseurs</span></div>
+      <div class="tab-item"><i class="ti ti-file-analytics tab-icon" aria-hidden="true"></i><span class="tab-label">Rapports</span></div>
+      <div class="tab-item"><i class="ti ti-settings tab-icon" aria-hidden="true"></i><span class="tab-label">Paramètres</span></div>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-gamif">
+    <div class="status-bar"><span class="status-time">9:41</span><div class="status-icons"><div class="status-dot"></div><div class="status-dot"></div><div class="status-rect"></div></div></div>
+    <div class="content" style="padding-top:8px;">
+      <div style="text-align:center;padding:12px 0 8px;">
+        <div style="font-size:11px;color:var(--green);font-style:italic;margin-bottom:4px;">I bɛ se ka — Tu peux y arriver</div>
+        <div class="section-title">Défis & Récompenses</div>
+      </div>
+      <div class="xp-bar-wrap">
+        <div class="xp-label"><span>Niveau 4 · Explorateur Local</span><span style="color:var(--green);">620 / 1000 XP</span></div>
+        <div class="xp-track"><div class="xp-fill"></div></div>
+      </div>
+      <div style="font-size:11px;color:#6C6C70;margin-bottom:8px;">Défis en cours</div>
+      <div class="challenge-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+          <div><div class="challenge-title">Défi Faso Délices</div><div class="challenge-brand">Sponsorisé par Faso Délices SARL</div></div>
+          <div style="text-align:right;"><div style="font-size:9px;color:#6C6C70;">Récompense</div><div style="font-size:12px;font-weight:600;color:#000;">1 échantillon</div></div>
+        </div>
+        <div style="font-size:11px;color:#6C6C70;margin-bottom:8px;">Scannez 10 boissons importées et recevez un jus Bissap gratuit</div>
+        <div class="challenge-progress"><div class="challenge-fill" style="width:70%;"></div></div>
+        <div class="challenge-meta">7 / 10 scans · Expire dans 3 jours</div>
+      </div>
+      <div class="challenge-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+          <div><div class="challenge-title">Explorateur Bobo</div><div class="challenge-brand">Défi communautaire</div></div>
+          <div style="text-align:right;"><div style="font-size:9px;color:#6C6C70;">Récompense</div><div style="font-size:12px;font-weight:600;color:#000;">+200 XP</div></div>
+        </div>
+        <div style="font-size:11px;color:#6C6C70;margin-bottom:8px;">Scannez 5 produits différents dans votre quartier</div>
+        <div class="challenge-progress"><div class="challenge-fill" style="width:40%;"></div></div>
+        <div class="challenge-meta">2 / 5 scans · Expire dans 7 jours</div>
+      </div>
+      <div style="font-size:11px;color:#6C6C70;margin:10px 0 6px;">Cadeaux disponibles</div>
+      <div class="gift-row">
+        <div class="gift-card"><i class="ti ti-gift" style="font-size:22px;color:var(--green);display:block;text-align:center;margin-bottom:4px;" aria-hidden="true"></i><div class="gift-name">Jus Bissap</div><div class="gift-brand">Faso Délices</div></div>
+        <div class="gift-card"><i class="ti ti-discount-2" style="font-size:22px;color:#B8860B;display:block;text-align:center;margin-bottom:4px;" aria-hidden="true"></i><div class="gift-name">-15% livraison</div><div class="gift-brand">Code promo</div></div>
+        <div class="gift-card"><i class="ti ti-trophy" style="font-size:22px;color:var(--green);display:block;text-align:center;margin-bottom:4px;" aria-hidden="true"></i><div class="gift-name">Badge Or</div><div class="gift-brand">Niveau 5</div></div>
+      </div>
+    </div>
+    <div class="tab-bar">
+      <div class="tab-item" onclick="show('splash')"><i class="ti ti-home tab-icon" aria-hidden="true"></i><span class="tab-label">Accueil</span></div>
+      <div class="tab-item" onclick="show('scan')"><i class="ti ti-scan tab-icon" aria-hidden="true"></i><span class="tab-label">Scanner</span></div>
+      <div class="tab-item"><i class="ti ti-map tab-icon" aria-hidden="true"></i><span class="tab-label">Carte</span></div>
+      <div class="tab-item"><i class="ti ti-trophy tab-icon active" aria-hidden="true"></i><span class="tab-label active">Défis</span></div>
+      <div class="tab-item" onclick="show('profil')"><i class="ti ti-user tab-icon" aria-hidden="true"></i><span class="tab-label">Profil</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="screen-label">Cliquez sur les boutons en haut pour naviguer · Cliquez dans les écrans pour naviguer</div>
+
+<script>
+function show(id){document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});document.querySelectorAll('.nav-btn').forEach(function(b){b.classList.remove('active');});document.getElementById('screen-'+id).classList.add('active');var map={splash:0,profil:1,scan:2,resultat:3,producteur:4,dashboard:5,gamif:6};document.querySelectorAll('.nav-btn')[map[id]].classList.add('active');}
+function selectProfile(type){document.querySelectorAll('.profile-card').forEach(function(c){c.classList.remove('selected');});document.getElementById('p-'+type).classList.add('selected');}
+</script>
